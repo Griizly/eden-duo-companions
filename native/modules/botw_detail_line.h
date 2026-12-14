@@ -64,7 +64,8 @@ class DetailModifierText {
     if(!*detail_modifier_label(message))return empty;
     if(!loaded_){
       loaded_=true;
-      constexpr const char* path="romfs:/Pack/Bootup_USen.pack#Message/Msg_USen.product.ssarc#StaticMsg/SpecialStatus.msbt";
+      const std::string path_str=msg_archive_prefix()+"StaticMsg/SpecialStatus.msbt";
+      const char* path=path_str.c_str();
       const size_t size=read?read(userdata,path,0,nullptr,0):0;
       if(size>0&&size<(4u<<20)){
         std::vector<uint8_t> data(size);

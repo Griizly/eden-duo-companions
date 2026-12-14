@@ -34,7 +34,7 @@ class PauseMessages {
   const std::string name(file);auto it=tables_.find(name);
   if(it==tables_.end()){
    std::unordered_map<std::string,std::string> labels;
-   const std::string path="romfs:/Pack/Bootup_USen.pack#Message/Msg_USen.product.ssarc#"+name+".msbt";
+   const std::string path=msg_archive_prefix()+name+".msbt";
    const auto n=h.read_romfs?h.read_romfs(h.userdata,path.c_str(),0,nullptr,0):0;
    if(n&&n<(4u<<20)){std::vector<uint8_t>b(n);if(h.read_romfs(h.userdata,path.c_str(),0,b.data(),n)==n)
     for(const auto& [k,v]:msbt_detail::ParseLabels(b))labels[k]=text_reflow::Reflow(msbt_detail::ToUtf8(v),0);}

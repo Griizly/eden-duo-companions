@@ -1132,9 +1132,14 @@ include("${CMAKE_CURRENT_LIST_DIR}/va11_hall_a.cmake")
 # The Legend of Zelda: Breath of the Wild 1.6.0 (title 01007EF00011E000). One translation unit;
 # the botw_*.h headers are the readers, pages and action bridge. The guest helper that the load
 # plan installs is native/helper/botw/ (rebuilt by tools/botw/build_helper_plan.py).
+# BOTW_MSG_LANG picks the game's message folder the module reads (botw_lang.h): USen (default),
+# USes USfr EUen EUes EUfr EUde EUit EUnl EUru JPja KRko CNzh TWzh. Keep it equal to the language
+# the manifest resolves through "msbt_lang" (tools/botw/localize_manifest.py).
+set(BOTW_MSG_LANG "USen" CACHE STRING "BOTW message language folder read by the native module")
 dsmod_add_module(dsmod-breath-of-the-wild EXCLUDE_FROM_ALL TITLE 01007EF00011E000
     SOURCES 01007EF00011E000.cpp
-    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    COMPILE_DEFINITIONS "BOTW_MSG_LANG=\"${BOTW_MSG_LANG}\"")
 target_compile_options(dsmod-breath-of-the-wild PRIVATE -Wall -Wextra -Werror)
 if(NOT ANDROID AND BUILD_TESTING)
     # Every botw_*_test.cpp is a standalone executable. A few bridge tests use the real steady

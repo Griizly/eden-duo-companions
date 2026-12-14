@@ -38,6 +38,7 @@
 #include <vector>
 
 #include "botw_description_table.h"
+#include "botw_lang.h"
 
 namespace botw {
 
@@ -490,8 +491,7 @@ inline std::string StripUpgradeSuffix(std::string_view item) {
 /// player's own language setting). Returns "" for an alias outside those two shapes so callers
 /// fail soft onto the existing text_map rendering instead of guessing a wrong path.
 inline std::string BuildMsbtPath(std::string_view alias) {
-    constexpr std::string_view Archive =
-        "romfs:/Pack/Bootup_USen.pack#Message/Msg_USen.product.ssarc#";
+    const std::string Archive = msg_archive_prefix();
     if (alias.starts_with("botw_")) {
         return std::string(Archive) + "ActorType/" + std::string(alias.substr(5)) + ".msbt";
     }

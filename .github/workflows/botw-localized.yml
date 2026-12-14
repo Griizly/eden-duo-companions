@@ -1,0 +1,49 @@
+# Builds a localized Breath of the Wild companion (.dsmod.zip with the Android arm64 module).
+# Run it from the Actions tab: "Run workflow", pick the message folder (EUfr = French).
+name: botw-localized
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "BOTW message folder (EUfr, USfr, EUde, EUes, EUit, ...)"
+        default: "EUfr"
+        required: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: igawa6/eden-duo
+          ref: v1.3.2          # SDK headers the package targets (runtime 22)
+          path: eden-duo
+      - uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r28c
+      - name: Localize manifest
+        run: python3 tools/botw/localize_manifest.py
+      - name: Build modules
+        env:
+          EDEN_SOURCE_ROOT: ${{ github.workspace }}/eden-duo
+          ANDROID_NDK: ${{ steps.ndk.outputs.ndk-path }}
+          BOTW_MSG_LANG: ${{ inputs.lang }}
+        run: tools/botw/build_modules.sh build-botw
+      - name: Package
+        run: |
+          B1=8E9978D50BDD20B4C8395A106C27FFDE00000000000000000000000000000000
+          B2=CD57B23FA4BBAD65803D9788C01821EE00000000000000000000000000000000
+          python3 tools/build_dualscreen_package.py --package packages/BreathOfTheWild --output dist \
+            --version 1.1.0 --min-runtime 22 \
+            --module linux-x86_64=build-botw/linux-x86_64/01007EF00011E000.so \
+            --module android-arm64-v8a=build-botw/android-arm64-v8a/01007EF00011E000.so \
+            --build-id $B1 --build-id $B2
+          python3 tools/compact_zip.py dist/01007EF00011E000.dsmod.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: botw-${{ inputs.lang }}
+          path: |
+            dist/01007EF00011E000.dsmod.zip
+            build-botw/android-arm64-v8a/01007EF00011E000.so

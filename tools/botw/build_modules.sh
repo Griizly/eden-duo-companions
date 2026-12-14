@@ -4,6 +4,10 @@
 #   EDEN_SOURCE_ROOT=/path/to/eden-duo ANDROID_NDK=/path/to/ndk/28.2.13676358 \
 #       tools/botw/build_modules.sh [output dir]
 #
+# BOTW_MSG_LANG=EUfr (optional) makes the module read that message folder instead of USen
+# (native/modules/botw_lang.h). Valid: USen USes USfr EUen EUes EUfr EUde EUit EUnl EUru JPja KRko
+# CNzh TWzh. Run tools/botw/localize_manifest.py once so the manifest follows the game language.
+#
 # Writes <out>/{linux-x86_64,android-arm64-v8a}/01007EF00011E000.so, stripped with
 # llvm-strip --strip-all. Both game builds use the same per-build module; the matching
 # load plan supplies each game's native helper addresses. Requires NDK r28c.
@@ -19,6 +23,10 @@ EXPORTS=$OUT/botw-module.exports
 printf '{ global: eden_dsmod_get_module; eden_dsmod_get_extensions; local: *; };\n' > "$EXPORTS"
 FLAGS=(-std=c++20 -O2 -shared -fPIC -fvisibility=hidden -Wall -Wextra -Werror
        "-Wl,--version-script=$EXPORTS" "-I$EDEN_SOURCE_ROOT/src")
+if [[ -n "${BOTW_MSG_LANG:-}" ]]; then
+    [[ "$BOTW_MSG_LANG" =~ ^(US|EU|JP|KR|CN|TW)[a-z]{2}$ ]] || { echo "bad BOTW_MSG_LANG: $BOTW_MSG_LANG" >&2; exit 2; }
+    FLAGS+=("-DBOTW_MSG_LANG=\"$BOTW_MSG_LANG\"")
+fi
 SRC=$ROOT/native/modules/01007EF00011E000.cpp
 g++ "${FLAGS[@]}" "$SRC" -o "$OUT/linux-x86_64/01007EF00011E000.so"
 "$BIN/aarch64-linux-android24-clang++" "${FLAGS[@]}" "$SRC" \
