@@ -154,10 +154,10 @@ inline void MaybeReport(const EdenDsmodHostApi* h, std::chrono::steady_clock::ti
 
 
 namespace {
-constexpr const char* map_tools[]={"Sword stamp","Bow stamp","Shield stamp","Pot stamp","Star stamp","Chest stamp","Red pin","Blue pin","Yellow pin","Green pin","Purple pin","Skull stamp","Leaf stamp","Crystal stamp"};
+constexpr const char* map_tools[]={"Tampon épée","Tampon arc","Tampon bouclier","Tampon marmite","Tampon étoile","Tampon coffre","Balise rouge","Balise bleue","Balise jaune","Balise verte","Balise violette","Tampon crâne","Tampon feuille","Tampon cristal"};
 const char* map_marker_name(int kind) {
   for(unsigned i=0;i<14;++i)if(botw::map_edit_kind(i)==kind)return map_tools[i];
-  return "Marker";
+  return "Marqueur";
 }
 // Perf, CORRECTED after a coordinator catch: the first version of this gate
 // used page=="map" only, which silently blanked the Ready circle's own koroks/landmarks/places/
@@ -810,11 +810,11 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     h->publish_i64(h->userdata,"botw.map.edit.refusal",s.bridge.map_refusal);
     h->publish_i64(h->userdata,"botw.map.edit.tool",s.map_palette);
     if(map_page)for(int i=0;i<14;++i)h->publish_i64(h->userdata,botw::Key("botw.map.edit.armed.",unsigned(i)).c_str(),map_scope && s.map_palette==i);
-    std::string map_hint="Pinch to zoom · Drag to pan";
-    if(s.map_selected>=0)map_hint=std::string("Selected ")+map_marker_name(s.map_selected_marker.kind);
+    std::string map_hint="Pincer pour zoomer · Glisser pour déplacer";
+    if(s.map_selected>=0)map_hint=std::string("Sélectionné : ")+map_marker_name(s.map_selected_marker.kind);
     else if(s.map_palette>=0) {
       const bool occupied=s.map_palette>=6 && s.map_palette<=10 && s.pins.valid && s.pins.active[size_t(s.map_palette-6)];
-      map_hint=std::string(occupied ? "Move " : "Place ")+map_tools[s.map_palette]+" · Tap map";
+      map_hint=std::string(occupied ? "Déplacer " : "Placer ")+map_tools[s.map_palette]+" · Toucher la carte";
     }
     h->publish_text(h->userdata,"botw.map.edit.hint",map_hint.c_str());
 
@@ -964,7 +964,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     } else s.gear={};
     h->publish_i64(h->userdata, "botw.quick.weapon", s.gear.valid && s.quick.shown==botw::QuickKind::Weapon);
     h->publish_i64(h->userdata,"botw.quick.gear",s.gear.valid && gear);
-    h->publish_text(h->userdata,"botw.quick.title",s.secondary_picker ? "Secondary Weapons" : s.quick.shown==botw::QuickKind::Rune ? "Runes" : s.quick.shown==botw::QuickKind::Arrow ? "Arrows" : s.quick.shown==botw::QuickKind::Bow ? "Bows" : s.quick.shown==botw::QuickKind::Shield ? "Shields" : "Weapons");
+    h->publish_text(h->userdata,"botw.quick.title",s.secondary_picker ? "Armes secondaires" : s.quick.shown==botw::QuickKind::Rune ? "Modules" : s.quick.shown==botw::QuickKind::Arrow ? "Flèches" : s.quick.shown==botw::QuickKind::Bow ? "Arcs" : s.quick.shown==botw::QuickKind::Shield ? "Boucliers" : "Armes");
     if (s.quick.shown==botw::QuickKind::Rune) {
       if (s.touch_kind!=botw::QuickKind::Rune) {
         s.runes=botw::runes(*h);
@@ -1218,8 +1218,8 @@ void sample(void *p, const EdenDsmodHostApi *h) {
       // Critic finding 10 (iteration 3 fix round): native BOTW HUD clock reads 12-hour
       // "03:05 PM", not 24-hour "15:05". h24 0 is native 12 AM; h24 12 is native 12 PM.
       const int h24=s.clock.minutes/60,mins=s.clock.minutes%60;
-      const int h12=h24%12==0?12:h24%12;
-      std::snprintf(clock,sizeof(clock),"%02d:%02d %s",h12,mins,h24<12?"AM":"PM");
+      //const int h12=h24%12==0?12:h24%12;
+      std::snprintf(clock,sizeof(clock),"%02d:%02d",h24,mins);
     }
     h->publish_text(h->userdata,"botw.ready.clock.text",clock);
     const auto journal=quest_journal(s);
@@ -1402,7 +1402,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     h->publish_i64(h->userdata,"botw.map.koroks.filter",int(korok_filter));
     h->publish_i64(h->userdata,"botw.map.koroks.layer",korok_layer);
     h->publish_i64(h->userdata,"botw.map.koroks.menu",0);
-    h->publish_text(h->userdata,"botw.map.koroks.filter_name",!korok_layer?"Off":korok_filter==botw::KorokFilter::Found?"Found":korok_filter==botw::KorokFilter::Unfound?"Not yet found":"All");
+    h->publish_text(h->userdata,"botw.map.koroks.filter_name",!korok_layer?"Désactivé":korok_filter==botw::KorokFilter::Found?"Trouvé":korok_filter==botw::KorokFilter::Unfound?"Pas encore trouvé":"Tous");
     publish_quest(botw::Key("botw.ready.quest"),ready_quest);
     {
       // Distance to the nearest native destination marker when this pane shows the active quest.
@@ -1436,7 +1436,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     // game options, both with the dial in view on the top
     // screen). The native float read is Celsius; convert to match what the player's own HUD
     // actually shows instead of a silent, unlabeled unit mismatch.
-    if(s.environment.valid)std::snprintf(temperature,sizeof(temperature),"%.0f°F",double(s.environment.temperature)*9.0/5.0+32.0);
+    if(s.environment.valid)std::snprintf(temperature,sizeof(temperature),"%.0f°C",double(s.environment.temperature));
     h->publish_text(h->userdata,"botw.ready.temperature.text",temperature);
     for(unsigned i=0;i<5;++i)h->publish_i64(h->userdata,botw::Key("botw.ready.weather.",i).c_str(),s.environment.valid ? s.environment.forecast[i] : -1);
     const auto arrows=botw::equipped_arrows(s.data);
@@ -1462,9 +1462,9 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     // Iteration 8 item 7 (owner, 2026-10-18): the title line now reads "Holding N/5" (no spaces
     // around the slash) at rest too, so the full-width over-grid banner can show immediately once
     // a hold is active/pending; the banner itself still only draws while tray_shown (below).
-    const std::string held_title="Holding "+std::to_string(hold_valid?s.held.count:0)+"/5";
+    const std::string held_title="En main "+std::to_string(hold_valid?s.held.count:0)+"/5";
     h->publish_text(h->userdata,"botw.inventory.hold.title",held_title.c_str());
-    h->publish_text(h->userdata,"botw.inventory.hold.status",hold_pending?s.bridge.status:holding?(processed&&s.carry.active()?(s.held.count==5?"Hands full · 5 / 5":"Tap materials to add"):"Preparing to hold"):"");
+    h->publish_text(h->userdata,"botw.inventory.hold.status",hold_pending?s.bridge.status:holding?(processed&&s.carry.active()?(s.held.count==5?"Mains pleines · 5 / 5":"Toucher les matériaux pour ajouter"):"Préparation en cours"):"");
     {
       // Iteration 5 item 12 (owner, 2026-10-18): the tray (and the detail-pane space it
       // reclaims) shows ONLY while something is actually held or a hold is in flight -- never
@@ -1510,8 +1510,8 @@ void sample(void *p, const EdenDsmodHostApi *h) {
       // Item 8d: one steady "Removing item" message for the whole compound sequence instead of
       // letting each individual step's own transient status (Putting away/Preparing to hold/
       // Items returned/Holding) show through and flicker.
-      const std::string counter=!s.hold_unpick.empty()?std::string("Removing item"):hold_pending?std::string(s.bridge.status):
-        std::to_string(5-units)+" Slot Open";
+      const std::string counter=!s.hold_unpick.empty()?std::string("Retrait de l’objet"):hold_pending?std::string(s.bridge.status):
+        std::to_string(5-units)+" emplacement(s) libre(s)";
       h->publish_text(h->userdata,"botw.inventory.hold.counter",counter.c_str());
       // Item 7's thin hint ("Long press to hold item", between the Recipes/Eat buttons) replaces
       // the idle counter string's old job; shown only for the Materials category while nothing is
@@ -1596,7 +1596,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
       h->publish_i64(h->userdata,"botw.inventory.selected.index",selected_index);
       h->publish_i64(h->userdata,"botw.inventory.selected.drag_verb",selected_index>=0?verb_of(*items[size_t(selected_index)]):0);
     }
-    constexpr const char* category_names[]={"Weapons","Bows and arrows","Shields","Armor","Materials","Food","Key items"};
+    constexpr const char* category_names[]={"Armes","Arcs","Boucliers","Vêtements","Ingrédients","Plats","Objets spéciaux"};
     h->publish_text(h->userdata,"botw.inventory.title",category_names[s.inventory.category]);
     const int sort_mode=s.bridge.sort_mode(s.inventory.category);
     h->publish_text(h->userdata,"botw.inventory.sort.label",botw::SelectionBridge::sort_label(s.inventory.category,sort_mode));
@@ -1680,9 +1680,9 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     h->publish_i64(h->userdata, "botw.pouch_count",
                    s.data.valid ? s.data.items.size() : 0);
     h->publish_text(h->userdata, "botw.status",
-                    !s.data.valid          ? "Inventory unavailable"
-                    : s.data.items.empty() ? "No loaded inventory"
-                                           : "Inventory data available");
+                    !s.data.valid          ? "Inventaire indisponible"
+                    : s.data.items.empty() ? "Inventaire non chargé"
+                                           : "Inventaire disponible");
     h->publish_i64(h->userdata,"botw.ready.rupees.valid",s.currency.valid);
     h->publish_i64(h->userdata,"botw.ready.rupees",s.currency.valid ? s.currency.value : -1);
     std::string rupees;
@@ -1886,11 +1886,11 @@ void sample(void *p, const EdenDsmodHostApi *h) {
       h->publish_i64(h->userdata,hrk.c_str(),0);
     }
     s.context = botw::UiContext::Unknown;
-    h->publish_text(h->userdata, "botw.context", "Waiting for game context");
+    h->publish_text(h->userdata, "botw.context", "En attente du jeu");
     h->publish_i64(h->userdata, "botw.actions_ready", 0);
     h->publish_i64(h->userdata, "botw.pouch_valid", 0);
     h->publish_i64(h->userdata, "botw.pouch_count", 0);
-    h->publish_text(h->userdata, "botw.status", "Inventory unavailable");
+    h->publish_text(h->userdata, "botw.status", "Inventaire indisponible");
     for (const auto* key:{"botw.ready.weapon","botw.ready.bow","botw.ready.arrow","botw.ready.shield"}) {
       botw::Key name(key);
       h->publish_text(h->userdata,key,"");
