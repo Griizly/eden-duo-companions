@@ -1218,8 +1218,8 @@ void sample(void *p, const EdenDsmodHostApi *h) {
       // Critic finding 10 (iteration 3 fix round): native BOTW HUD clock reads 12-hour
       // "03:05 PM", not 24-hour "15:05". h24 0 is native 12 AM; h24 12 is native 12 PM.
       const int h24=s.clock.minutes/60,mins=s.clock.minutes%60;
-      const int h12=h24%12==0?12:h24%12;
-      std::snprintf(clock,sizeof(clock),"%02d:%02d %s",h12,mins,h24<12?"AM":"PM");
+      //const int h12=h24%12==0?12:h24%12;
+      std::snprintf(clock,sizeof(clock),"%02d:%02d",h24,mins);
     }
     h->publish_text(h->userdata,"botw.ready.clock.text",clock);
     const auto journal=quest_journal(s);
@@ -1436,7 +1436,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
     // game options, both with the dial in view on the top
     // screen). The native float read is Celsius; convert to match what the player's own HUD
     // actually shows instead of a silent, unlabeled unit mismatch.
-    if(s.environment.valid)std::snprintf(temperature,sizeof(temperature),"%.0f°F",double(s.environment.temperature)*9.0/5.0+32.0);
+    if(s.environment.valid)std::snprintf(temperature,sizeof(temperature),"%.0f°C",double(s.environment.temperature));
     h->publish_text(h->userdata,"botw.ready.temperature.text",temperature);
     for(unsigned i=0;i<5;++i)h->publish_i64(h->userdata,botw::Key("botw.ready.weather.",i).c_str(),s.environment.valid ? s.environment.forecast[i] : -1);
     const auto arrows=botw::equipped_arrows(s.data);

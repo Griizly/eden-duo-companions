@@ -135,8 +135,8 @@ struct RecipesView {
   auto pi=[&](const std::string& k,int64_t v){h.publish_i64(h.userdata,k.c_str(),v);};auto pt=[&](const std::string& k,const std::string& v){h.publish_text(h.userdata,k.c_str(),v.c_str());};
   const auto stock=recipe_stock(pouch);const auto list=visible(pouch);const auto& catalog=recipe_catalog();
   if(!list.empty()&&std::find(list.begin(),list.end(),selected)==list.end())select(list.front(),stock);
-  pt("botw.recipes.summary",std::to_string(list.size())+(available?" available":" recipes"));pi("botw.recipes.count",list.size());pi("botw.recipes.empty",list.empty());pi("botw.recipes.filter",int64_t(filter_version));pi("botw.recipes.kind",kind);pi("botw.recipes.available",available);
-  for(size_t i=0;i<list.size();++i){const auto index=list[i];const auto& r=catalog[index];const auto key="botw.recipes.row."+std::to_string(i);pt(key+".actor",r.result);pi(key+".name",actor_key(r.result));pi(key+".index",index);pi(key+".selected",index==selected);pt(key+".status",!pouch.valid?"Inventory unavailable":recipe_witness(r,stock).empty()?"Missing ingredients":"Ingredients present");}
+  pt("botw.recipes.summary",std::to_string(list.size())+(available?" disponibles":" recettes"));pi("botw.recipes.count",list.size());pi("botw.recipes.empty",list.empty());pi("botw.recipes.filter",int64_t(filter_version));pi("botw.recipes.kind",kind);pi("botw.recipes.available",available);
+  for(size_t i=0;i<list.size();++i){const auto index=list[i];const auto& r=catalog[index];const auto key="botw.recipes.row."+std::to_string(i);pt(key+".actor",r.result);pi(key+".name",actor_key(r.result));pi(key+".index",index);pi(key+".selected",index==selected);pt(key+".status",!pouch.valid?"Inventaire indisponible":recipe_witness(r,stock).empty()?"Ingrédients manquants":"Ingrédients disponibles");}
   const RecipeRule* r=list.empty()?nullptr:&catalog[selected];pt("botw.recipes.selected.actor",r?r->result:"");pi("botw.recipes.selected.name",r?actor_key(r->result):-1);
   Recovery owned{};
   if(r&&pouch.valid)for(const auto& item:pouch.items)if(item.actor==r->result) {
@@ -144,11 +144,11 @@ struct RecipesView {
   }
   std::string recovery_summary;
   if(r) {
-    recovery_summary="Recovery varies by ingredients";
+    recovery_summary="Récupération selon les ingrédients";
     if(owned.valid) {
       static constexpr const char* fractions[]={"","¼","½","¾"};
       const int q=std::clamp(owned.quarters,0,120);
-      recovery_summary=owned.full?"Owned dish: Full recovery":"Owned dish: +"+std::to_string(q/4)+fractions[q%4];
+      recovery_summary=owned.full?"Plat possédé : récupération complète":"Plat possédé : +"+std::to_string(q/4)+fractions[q%4];
     }
   }
   pt("botw.recipes.recovery.summary",recovery_summary);
@@ -165,7 +165,7 @@ struct RecipesView {
    pi(key+".present",present);pt(key+".actor",actor);pi(key+".name",actor_key(actor));pi(key+".alternatives",group&&group->size()>1);pi(key+".options",group?int64_t(group->size()):0);pt(key+".stock",present?(pouch.valid?std::to_string(count)+" / 1":"? / 1"):"");
   }
   pi("botw.recipes.hold.available",r&&!selected_hold_actors(pouch).empty());
-  pt("botw.recipes.selected.status",!r?"":!pouch.valid?"Inventory unavailable":ready?"Selected ingredients present":"Ingredients missing");
+  pt("botw.recipes.selected.status",!r?"":!pouch.valid?"Inventaire indisponible":ready?"Ingrédients sélectionnés disponibles":"Ingrédients manquants");
   pi("botw.recipes.selected.ready",ready);
   // Alternatives pop-up (finishing round): the open slot's list, bounded to AltCap.
   if(alt_open>=0&&(!r||size_t(alt_open)>=r->groups.size()||r->groups[size_t(alt_open)].size()<2))alt_open=-1;
@@ -183,7 +183,7 @@ struct RecipesView {
   const bool mix=merged.size()>1;
   pi("botw.recipes.alts.mix",mix);
   {unsigned filled=0;for(auto m:merged)if(alt_tray_chosen[m])++filled;
-   pt("botw.recipes.alts.mix.label",mix?std::to_string(filled)+"/"+std::to_string(merged.size())+" picked":std::string());}
+   pt("botw.recipes.alts.mix.label",mix?std::to_string(filled)+"/"+std::to_string(merged.size())+" sélectionné(s)":std::string());}
   for(size_t p=0;p<5;++p){const auto key="botw.recipes.alts.mix.box."+std::to_string(p);
    const bool shown=mix&&p<merged.size();const bool filled=shown&&alt_tray_chosen[merged[p]];
    const std::string actor=filled?r->groups[merged[p]][alternatives[merged[p]]%r->groups[merged[p]].size()]:std::string();

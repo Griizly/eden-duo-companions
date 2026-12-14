@@ -67,7 +67,7 @@ inline void publish_sensor(const EdenDsmodHostApi& h,const Sensor& s) {
   h.publish_i64(h.userdata,"botw.ready.sensor.enabled",s.valid&&s.enabled&&s.mode!=2);
   h.publish_i64(h.userdata,"botw.ready.sensor.mode",s.valid?s.mode:-1);
   if(h.publish_f64)h.publish_f64(h.userdata,"botw.ready.sensor.frame",s.valid?s.frame:-1);
-  h.publish_text(h.userdata,"botw.ready.sensor.text",!s.valid||!s.enabled?"Sensor":s.mode==0?"Shrine":s.mode==1?"Sensor +":"Off");
+  h.publish_text(h.userdata,"botw.ready.sensor.text",!s.valid||!s.enabled?"Radar":s.mode==0?"Sanctuaire":s.mode==1?"Radar +":"Off");
   // Native PaAppAllRadarGauge_00_TexPattern material white colors.
   const std::string art="romfs:/Pack/Bootup.pack#Layout/Common.sblarc#timg/__Combined.bntx#Nt_SeekSensorIcon"+std::string(s.valid&&s.mode==1?"P":"");
   for(unsigned i=0;i<4;++i)h.publish_text(h.userdata,Key("botw.ready.sensor.art.",i).c_str(),(art+"_0"+std::to_string(i)+"^s").c_str());
