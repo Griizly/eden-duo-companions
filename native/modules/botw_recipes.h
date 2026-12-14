@@ -153,7 +153,8 @@ struct RecipesView {
   }
   pt("botw.recipes.recovery.summary",recovery_summary);
   pi("botw.recipes.recovery.shown",r!=nullptr);
-  pi("botw.recipes.recovery.heart_x",632+MeasureTextPx(recovery_summary,5)+12);
+  static constexpr int kHeartGap=28;
+  pi("botw.recipes.recovery.heart_x",632+MeasureTextPx(recovery_summary,5)+kHeartGap);
   // description_clean is published further down (after desc_max_lines is known), truncated to
   // what the now-content-aware layout actually has room for (layout batch 2 fix round 1) --
   // the raw-text publish that used to happen here (via a second, redundant DescriptionCache
