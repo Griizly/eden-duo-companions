@@ -53456,8 +53456,8 @@
 					"align": "center",
 					"fit_text": true,
 					"text_min_scale": 4,
-					"wrap_width": 176,
-					"max_lines": 1,
+					"wrap_width": 200,
+					"max_lines": 2,
 					"need_bind": "botw.map.edit.selected",
 					"id": "full_map_217",
 					"italic": true,
@@ -59544,7 +59544,7 @@
 					"type": "image",
 					"rect": [
 						1008,
-						40,
+						30,
 						40,
 						40
 					],
@@ -62514,7 +62514,7 @@
 				{
 					"type": "image",
 					"rect": [
-						820,
+						815,
 						976,
 						40,
 						40

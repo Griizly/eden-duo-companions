@@ -38,7 +38,7 @@ class TrackerView {
   // expands the rows a scroll region shows.
   struct Family{const char* title;int category;int group;}; // group -1 = every group of the category
   static constexpr Family families[]{{"Korogus",0,0},{"Sanctuaires",0,1},{"Tours",0,2},{"Sanctuaires DLC",0,3},
-    {"Médailles de boss",1,-1},{"Encyclopédie",2,-1},{"Objets clés",3,-1},{"Améliorations de sacoche",4,-1},{"Améliorations d’armures",5,-1},{"Progression des quêtes",6,-1}};
+    {"Médailles de boss",1,-1},{"Encyclopédie",2,-1},{"Objets clés",3,-1},{"Sacoche améliorée",4,-1},{"Amélior. armures",5,-1},{"Suivi des quêtes",6,-1}};
   static constexpr int FamilyCount=int(std::size(families));
   static constexpr int ArmorFamily=8;
   static constexpr int MaxRows=900;
