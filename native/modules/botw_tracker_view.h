@@ -37,14 +37,14 @@ class TrackerView {
   // published (bounded by MaxRows, the 900 Koroks being the largest family); the runtime only
   // expands the rows a scroll region shows.
   struct Family{const char* title;int category;int group;}; // group -1 = every group of the category
-  static constexpr Family families[]{{"Koroks",0,0},{"Shrines",0,1},{"Towers",0,2},{"DLC shrines",0,3},
-    {"Boss medals",1,-1},{"Compendium",2,-1},{"Key items",3,-1},{"Pouch upgrades",4,-1},{"Armor upgrades",5,-1},{"Quest progress",6,-1}};
+  static constexpr Family families[]{{"Korogus",0,0},{"Sanctuaires",0,1},{"Tours",0,2},{"Sanctuaires DLC",0,3},
+    {"Médailles de boss",1,-1},{"Encyclopédie",2,-1},{"Objets clés",3,-1},{"Améliorations de sacoche",4,-1},{"Améliorations d’armures",5,-1},{"Progression des quêtes",6,-1}};
   static constexpr int FamilyCount=int(std::size(families));
   static constexpr int ArmorFamily=8;
   static constexpr int MaxRows=900;
  private:
   // Families that mix groups prefix the row status with the group, which the removed tabs named.
-  static constexpr const char* group_labels[7][5]={{nullptr},{nullptr},{"Creatures","Monsters","Materials","Equipment","Treasure"},{nullptr},{nullptr},{nullptr},{"Main","Shrine","Side",nullptr,nullptr}};
+  static constexpr const char* group_labels[7][5]={{nullptr},{nullptr},{"Créatures","Monstres","Matériaux","Équipement","Trésors"},{nullptr},{nullptr},{nullptr},{"Principales","Sanctuaires","Secondaires",nullptr,nullptr}};
   int category()const{return families[family].category;}
   bool in_family(const TrackerRecord& r)const{const int g=families[family].group;return g<0||r.group==g;}
   static std::string pretty(std::string s){for(auto& c:s)if(c=='_')c=' ';return s;}
@@ -66,17 +66,17 @@ class TrackerView {
   const TrackerRecord* selected()const {const int i=selected_index();return i<0?nullptr:filtered[std::size_t(i)];}
   void armor_rows() {
     armor=planner.plan(inventory,epoch);data.categories[5].clear();shopping_rows.clear();
-    if(!armor.valid){data.summary[5]="Inventory unavailable";return;}
+    if(!armor.valid){data.summary[5]="Inventaire indisponible";return;}
     for(const auto& a:armor.rows){TrackerRecord r;r.id=std::to_string(a.address);r.address=a.address;r.actor=a.actor;r.name=pretty(a.actor);r.name_key=actor_key(a.actor);r.state=a.max_tier==0?3:a.current_tier==a.max_tier?2:0;
-      r.status="Tier "+std::to_string(a.current_tier)+(a.max_tier?" / "+std::to_string(a.max_tier):" (fixed)");
-      r.detail=a.selected?"Planned: tier "+std::to_string(a.current_tier)+" to "+std::to_string(a.target_tier)+". Materials are counted once across the plan.":a.upgradeable?"Not planned. Tap to plan tier "+std::to_string(target)+".":"This armor cannot be upgraded.";
+      r.status="Niveau "+std::to_string(a.current_tier)+(a.max_tier?" / "+std::to_string(a.max_tier):" (fixe)");
+      r.detail=a.selected?"Prévu : niveau "+std::to_string(a.current_tier)+" à "+std::to_string(a.target_tier)+". Les matériaux sont comptés une seule fois pour l’ensemble des améliorations.":a.upgradeable?"Non prévu. Appuyez pour prévoir le niveau "+std::to_string(target)+".":"Cette armure ne peut pas être améliorée.";
       if(a.selected)r.status+="  > "+std::to_string(a.target_tier);
       data.categories[5].push_back(std::move(r));
     }
     for(const auto& m:armor.materials){TrackerRecord r;r.id=m.actor;r.actor=m.actor;r.name=pretty(m.actor);r.name_key=actor_key(m.actor);r.state=m.missing?0:2;
-      r.status="Missing "+std::to_string(m.missing)+"  |  Have "+std::to_string(m.owned);
-      r.detail="Total required: "+std::to_string(m.required)+". In inventory: "+std::to_string(m.owned)+". Still needed: "+std::to_string(m.missing)+". Inventory is counted once across all selected armor.";shopping_rows.push_back(std::move(r));}
-    data.summary[5]=std::to_string(armor.rows.size())+" owned / "+std::to_string(armor.selected_count)+" planned";
+      r.status="Manquant "+std::to_string(m.missing)+"  |  Possédé "+std::to_string(m.owned);
+      r.detail="Total requis : "+std::to_string(m.required)+". En inventaire : "+std::to_string(m.owned)+". Reste à obtenir : "+std::to_string(m.missing)+". L’inventaire est comptabilisé une seule fois pour toutes les armures sélectionnées.";shopping_rows.push_back(std::move(r));}
+    data.summary[5]=std::to_string(armor.rows.size())+" possédées / "+std::to_string(armor.selected_count)+" prévues";
   }
   // Compact "done / total" for a family card and the tracker-map header; "-" when unknown.
   std::string family_count(int k,bool available)const {
@@ -89,10 +89,10 @@ class TrackerView {
   }
   // A short state fact for an empty right pane (owner item 3: no instructional filler).
   std::string empty_text(bool available)const {
-    if(!available||!data.valid)return "Progress unavailable";
-    if(family==ArmorFamily){if(!armor.valid)return "Inventory unavailable";if(shopping)return armor.selected_count?"Nothing missing":"No armor planned";if(data.categories[5].empty())return "No armor owned";}
-    if(source_unknown&&filter)return "Progress unknown";
-    return filter==1?"All complete":filter==2?"None complete yet":"Progress unavailable";
+    if(!available||!data.valid)return "Progression indisponible";
+    if(family==ArmorFamily){if(!armor.valid)return "Inventaire indisponible";if(shopping)return armor.selected_count?"Rien ne manque":"Aucune armure prévue";if(data.categories[5].empty())return "Aucune armure possédée";}
+    if(source_unknown&&filter)return "Progression inconnue";
+    return filter==1?"Tout est terminé":filter==2?"Rien de terminé":"Progression indisponible";
   }
  public:
   void clear(){integers.clear();texts.clear();numbers.clear();flags.clear();data={};planner.clear();armor={};inventory={};epoch=0;next={};filtered.clear();shopping_rows.clear();selected_id.clear();source_unknown=0;dirty=true;was_active=false;was_map=false;}
@@ -147,7 +147,7 @@ class TrackerView {
     auto f=[&](const std::string& k,double v){numbers.emplace_back("botw.tracker."+k,v);};
     const bool armor_family=family==ArmorFamily;
     n("family",family);n("filter",filter);n("target",target);n("shopping",shopping);n("armor_controls",armor_family);n("valid",available&&data.valid);
-    t("title",armor_family&&shopping?"Shopping list":families[family].title);
+    t("title",armor_family&&shopping?"Matériaux requis":families[family].title);
     for(int k=0;k<FamilyCount;++k){const auto key="family."+std::to_string(k);t(key+".label",families[k].title);t(key+".summary",family_count(k,available));}
     t("summary",family_count(family,available));
     // Scroll regions reset to the top when the list changes identity (family, filter, mode).
