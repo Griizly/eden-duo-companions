@@ -75,7 +75,7 @@ inline void publish_pause_item(const EdenDsmodHostApi& h,const Item* item,const 
    if(!key.empty()){
     auto prefix=messages.get(h,"StaticMsg/CookEffect",key+"_Name");
     while(!prefix.empty()&&prefix.back()==' ')prefix.pop_back();
-    if(!name.empty()&&!prefix.empty())name=prefix+" "+name;
+    if(!name.empty()&&!prefix.empty())name=name+" "+prefix;
     const auto suffix=food.level>=2&&food.level<=3?"_0"+std::to_string(food.level):std::string();
     const bool elixir=item->actor=="Item_Cook_C_17";
     auto intro=messages.get(h,"StaticMsg/CookEffect",key+(elixir?"_MedicineDesc":"_Desc")+suffix);
