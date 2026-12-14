@@ -181,16 +181,16 @@ struct SelectionBridge {
           read(h,h.main_base+inventory_offsets(h)->pouch_root,manager) && read(h,manager+0x44800,category) && category==sort_category &&
           (sort_category>=4 || sort_mode(sort_category)==1-sort_before);
         if(result==1 && scoped && !confirmed && now-requested<std::chrono::seconds(3)){
-          status="Sorting";return;
+          status="Tri en cours";return;
         }
-        status=result==2?"Sort refused":confirmed?"Sorted":"Sort not confirmed";
+        status=result==2?"Tri refusé":confirmed?"Sorted":"Tri non confirmé";
         pending=0;pending_sort=false;return;
       }
       if(pending_warp) {
         // The Travel transaction (botw_warp_logic.h) owns what happens next; the bridge only
         // reports the guest's one-shot answer. Never re-sent.
         cancel();warp_result=result;++warp_acked;
-        status=result==2?"Travel refused":result==1?"Traveling...":"Travel not confirmed";
+        status=result==2?"Voyage refusé":result==1?"Traveling...":"Voyage non confirmé";
         pending=0;pending_warp=false;return;
       }
       if(pending_world_rune) {
@@ -198,8 +198,8 @@ struct SelectionBridge {
         const bool scoped=healthy && !epoch_changed && request_epoch==epoch && scope() && context(h)==UiContext::World;
         const auto fresh=scoped ? world_runes(h) : WorldRunes{};
         const bool confirmed=result==1 && fresh.valid && fresh.state==world_rune_state && fresh.screen==world_rune_screen && fresh.current==world_rune_id && fresh.screen_current==world_rune_id;
-        if(result==1 && scoped && !confirmed && now-requested<std::chrono::seconds(3)){status="Changing rune";return;}
-        status=result==2 ? "Rune change refused" : confirmed ? "Rune selected" : "Rune change not confirmed";
+        if(result==1 && scoped && !confirmed && now-requested<std::chrono::seconds(3)){status="Changement de module";return;}
+        status=result==2 ? "Changement de module refusé" : confirmed ? "Module sélectionné" : "Changement de module non confirmé";
         pending=0;pending_world_rune=false;return;
       }
       if (pending_map) {
@@ -219,8 +219,8 @@ struct SelectionBridge {
           saved_ok=map_delete ? found+1==map_saved_matches : found>0;
         }
         const bool confirmed=result==1 && native_ok && saved_ok;
-        if(result==1 && scoped && !confirmed && now-requested<std::chrono::seconds(3)) {status="Updating map";return;}
-        status=result==2 ? "Map edit refused" : confirmed ? (map_delete ? "Marker deleted" : "Marker placed") : "Map edit not confirmed";
+        if(result==1 && scoped && !confirmed && now-requested<std::chrono::seconds(3)) {status="Mise à jour de la carte";return;}
+        status=result==2 ? "Modification de carte refusée" : confirmed ? (map_delete ? "Marqueur supprimé" : "Marqueur placé") : "Modification de carte non confirmée";
         pending=0;pending_map=false;return;
       }
       if(pending_hold){
@@ -233,11 +233,11 @@ struct SelectionBridge {
           carry.empty()&&held_return_confirmed(hold_before.tray,tray,pouch(h)):
           carry.active()&&carry.flags==0x40&&held_add_confirmed(hold_before.tray,tray,hold_before.item));
         if(result==1&&scoped&&!confirmed&&now-requested<std::chrono::seconds(3)){
-          status=hold_before.put_away?"Putting away":"Preparing to hold";return;
+          status=hold_before.put_away?"Rangement en cours":"Préparation en cours";return;
         }
-        status=result==2?(hold_before.put_away?"Put away refused":"Hold refused"):
-          confirmed?(hold_before.put_away?"Items returned":"Holding"):
-          (hold_before.put_away?"Put away not confirmed":"Hold not confirmed");
+        status=result==2?(hold_before.put_away?"Rangement refusé":"Prise en main refusée"):
+          confirmed?(hold_before.put_away?"Objets rangés":"Holding"):
+          (hold_before.put_away?"Rangement non confirmé":"Prise en main non confirmée");
         pending=0;pending_hold=false;return;
       }
       if (pending_consume) {
@@ -253,8 +253,8 @@ struct SelectionBridge {
         const bool applied=load(416,food_job) && !food_job && load(420,food_result) && food_result==1;
         const bool confirmed=result==1 && applied && fresh.valid && attached==inventory_before &&
           (consume_value==1 ? chosen==nullptr : chosen && !chosen->equipped && chosen->actor==target_pouch_actor && chosen->value==consume_value-1);
-        if(result==1 && valid_scope && !confirmed && now-requested<std::chrono::milliseconds(3000)) {status="Eating";return;}
-        status=result==2 ? "Eat refused" : confirmed ? "Consumed" : "Eat not confirmed";
+        if(result==1 && valid_scope && !confirmed && now-requested<std::chrono::milliseconds(3000)) {status="Consommation en cours";return;}
+        status=result==2 ? "Consommation refusée" : confirmed ? "Consumed" : "Consommation non confirmée";
         pending=0;pending_consume=false;pending_ready_consume=false;return;
       }
       if (pending_inventory) {
@@ -278,9 +278,9 @@ struct SelectionBridge {
           chosen->actor==target_pouch_actor && actor_confirmed &&
           (!refresh_head || (attached.slots[3].name==target_head_actor && attached.slots[3].id!=previous_head_id));
         if(result==1 && valid_scope && !confirmed && now-requested<std::chrono::seconds(3)) {
-          status=pending_remove ? "Removing" : "Equipping";return;
+          status=pending_remove ? "Retrait en cours" : "Équipement en cours";return;
         }
-        status=result==2 ? (pending_remove ? "Removal refused" : "Equip refused") : confirmed ? (pending_remove ? "Removed" : "Equipped") : (pending_remove ? "Removal not confirmed" : "Equip not confirmed");
+        status=result==2 ? (pending_remove ? "Retrait refusé" : "Équipement refusé") : confirmed ? (pending_remove ? "Removed" : "Equipped") : (pending_remove ? "Retrait non confirmé" : "Équipement non confirmé");
         pending=0;pending_inventory=false;return;
       }
       if (pending_quest) {
@@ -294,7 +294,7 @@ struct SelectionBridge {
         if (result==1 && valid_scope && !confirmed && now-requested<std::chrono::milliseconds(500)) {
           status="Awaiting native quest update";return;
         }
-        status=result==2 ? "Quest selection refused" : confirmed ? "Quest selected" : "Quest selection not confirmed";
+        status=result==2 ? "Sélection de quête refusée" : confirmed ? "Quête sélectionnée" : "Sélection de quête non confirmée";
         pending=0;pending_quest=false;return;
       }
       // A held tap changes only the native cursor. Equipment and the active
@@ -315,12 +315,12 @@ struct SelectionBridge {
             ((cursor_index==-1 && target==0) || (cursor_index>=0 && size_t(cursor_index)<fresh.items.size() && fresh.items[size_t(cursor_index)].address==target));
         }
       }
-      status=result==2 ? "Selection refused" : confirmed ? "Highlighted" : "Selection not confirmed";
+      status=result==2 ? "Sélection refusée" : confirmed ? "Mis en surbrillance" : "Sélection non confirmée";
       pending=0;cancel();return;
     }
     if (!healthy || (pending_warp ? (!warp_scope() || context(h)!=UiContext::World) : pending_world_rune ? (!scope() || context(h)!=UiContext::World) : pending_map ? (!map_scope() || context(h)!=UiContext::World) : pending_inventory ? (!equip_scope(pending_ready_equip) || context(h)!=UiContext::World) : pending_sort ? (!inventory_scope() || context(h)!=UiContext::World) : pending_hold ? (!inventory_scope() || context(h)!=UiContext::World) : pending_consume ? (!equip_scope(pending_ready_consume) || context(h)!=UiContext::World) : pending_quest ? (!quest_scope() || context(h)!=UiContext::World) : (!scope() || !native.valid || native.kind!=pending_kind)) ||
         now-requested>ack_window()) {
-      cancel();status="Selection cancelled";
+      cancel();status="Sélection annulée";
     }
   }
   // Native flags select the NEXT Y-sort comparator; sortItems flips them afterward.
@@ -334,14 +334,14 @@ struct SelectionBridge {
     return sort_flags.finish()&&value ? int(*value) : -1;
   }
   static const char* sort_label(int category,int mode) {
-    if(mode<0)return "Sort";
+    if(mode<0)return "Trier";
     switch(category){
-    case 0:case 1:return mode?"Sort: Type":"Sort: Power";
-    case 2:return mode?"Sort: Type":"Sort: Guard";
-    case 3:return mode?"Sort: Set":"Sort: Part";
-    case 4:return "Sort: Type";
-    case 5:return "Sort: Effect";
-    default:return "Sort: Type";
+    case 0:case 1:return mode?"Trier : type":"Trier : puissance";
+    case 2:return mode?"Trier : type":"Trier : défense";
+    case 3:return mode?"Trier : ensemble":"Trier : pièce";
+    case 4:return "Trier : type";
+    case 5:return "Trier : effet";
+    default:return "Trier : type";
     }
   }
   bool request_sort(int32_t category) {
@@ -354,7 +354,7 @@ struct SelectionBridge {
     if(mode<0 || !held.valid || held.count)return false;
     // Mailbox offset 48 is the universal "ui root" identity every request kind's dispatcher
     // checks BEFORE the per-kind switch (bug found live this round,
-    // "Sort refused"): same UiSample.manager every other op (quest/hold/map/...)
+    // "Tri refusé"): same UiSample.manager every other op (quest/hold/map/...)
     // already populates there, not the pouch-specific identity (offset 32, this op's own).
     UiSample ui{};
     if (!ui_sample(host,ui) || ui.flags!=0x1E09000000ULL) return false;
@@ -373,7 +373,7 @@ struct SelectionBridge {
     pending=sequence;pending_sort=true;pending_hold=false;pending_consume=false;pending_inventory=false;
     pending_quest=false;pending_map=false;pending_world_rune=false;pending_warp=false;
     sort_category=category;sort_before=mode;
-    request_epoch=epoch;requested=now;status="Sort queued";return true;
+    request_epoch=epoch;requested=now;status="Tri demandé";return true;
   }
   // One Travel request (op 13) for the native record `point` (landmarks index `n`). Payload first,
   // then the permit and sequence, exactly like the other routes; the guest re-validates all of it.
@@ -400,7 +400,7 @@ struct SelectionBridge {
        session_epoch()!=epoch||!warp_scope()||context(host)!=UiContext::World||
        !u32(72,sequence)||session_epoch()!=epoch||!u32(8,sequence)){cancel();warp_refusal=4096;return false;}
     pending=sequence;pending_warp=true;pending_map=false;pending_inventory=false;pending_consume=false;pending_quest=false;pending_hold=false;pending_world_rune=false;
-    request_epoch=epoch;requested=now;status="Travel queued";return true;
+    request_epoch=epoch;requested=now;status="Voyage demandé";return true;
   }
   bool request_world_rune(int32_t id,const WorldRunes& display) {
     const auto now=Clock::now();uint32_t guest_epoch{};
@@ -429,29 +429,29 @@ struct SelectionBridge {
        session_epoch()!=epoch || !scope() || context(host)!=UiContext::World ||
        !u32(72,sequence) || session_epoch()!=epoch || !u32(8,sequence)){cancel();return false;}
     pending=sequence;pending_world_rune=true;pending_map=false;pending_inventory=false;pending_consume=false;pending_quest=false;
-    request_epoch=epoch;requested=now;world_rune_id=id;world_rune_state=fresh.state;world_rune_screen=fresh.screen;status="Rune change queued";return true;
+    request_epoch=epoch;requested=now;world_rune_id=id;world_rune_state=fresh.state;world_rune_screen=fresh.screen;status="Changement de module demandé";return true;
   }
   bool request_map(unsigned palette,float x,float z,int deletion=-1) {
-    const auto now=Clock::now();uint32_t guest_epoch{};status="Map request expired";
+    const auto now=Clock::now();uint32_t guest_epoch{};status="Demande de carte expirée";
     const bool have_epoch=load(4092,guest_epoch);
     map_refusal=(!healthy?1u:0u) | (!map_supported?2u:0u) | (pending?4u:0u) | (!epoch?8u:0u) |
       (session_epoch()!=epoch?16u:0u) | ((!have_epoch || guest_epoch!=epoch)?32u:0u) | (!map_scope()?64u:0u) |
       (now-sampled>std::chrono::milliseconds(100)?128u:0u) | (!beat_fresh(now)?256u:0u) |
       ((!std::isfinite(x) || !std::isfinite(z) || std::abs(x)>6000 || std::abs(z)>5000)?512u:0u);
     if(map_refusal)return false;
-    status="Map data unavailable";
+    status="Données de carte indisponibles";
     const auto a=map_edit_snapshot(host);const auto save=saved_map_icons(host);
     const int index=deletion>=0 ? deletion : map_edit_target(a,palette);
     if(!a.valid || !save.valid || index<0 || index>=105 || (deletion>=0 && !a.markers[index].active))return false;
     const auto& v=a.markers[index];
-    status="Map bridge busy";
+    status="Carte occupée";
     uint32_t sequence{},ack{},beat{};
     if(!load(8,sequence) || !load(12,ack) || sequence!=ack || !load(4,beat))return false;
     if(++sequence==0 || sequence==UINT32_MAX)sequence=1;
     auto u32=[&](uint32_t at,uint32_t value){return ext.store_u32(ext.userdata,at,value)!=0;};
     auto u64=[&](uint32_t at,uint64_t value){return ext.store_u64(ext.userdata,at,value)!=0;};
     auto f32=[&](uint32_t at,float f){uint32_t bits;std::memcpy(&bits,&f,4);return u32(at,bits);};
-    cancel();status="Map request interrupted";
+    cancel();status="Demande de carte interrompue";
     if(!u32(16,0) || !u32(20,9) || !u64(48,a.ui.manager) || !u32(64,beat) || !u32(88,epoch) ||
        !u64(640,a.data) || !u64(648,a.controller) || !u64(656,a.area) || !u64(664,a.stamps) ||
        !u64(672,a.pins) || !u64(680,v.address) || !f32(688,v.xyz[0]) || !f32(692,v.xyz[1]) || !f32(696,v.xyz[2]) ||
@@ -464,7 +464,7 @@ struct SelectionBridge {
     map_delete=deletion>=0;map_target_index=index;target=v.address;map_kind=map_delete?v.kind:map_edit_kind(palette);
     map_xyz=map_delete?v.xyz:std::array<float,3>{x,0,z};map_saved_matches=0;
     for(const auto& icon:save.icons)if(icon.kind==map_kind && std::abs(icon.xyz[0]-map_xyz[0])<.05f && std::abs(icon.xyz[2]-map_xyz[2])<.05f)++map_saved_matches;
-    request_epoch=epoch;requested=now;status="Map edit queued";return true;
+    request_epoch=epoch;requested=now;status="Modification de carte demandée";return true;
   }
   bool hold_return_can_supersede() const {
     uint32_t ack{},result{};
@@ -501,7 +501,7 @@ struct SelectionBridge {
        session_epoch()!=epoch||!inventory_scope()||context(host)!=UiContext::World||
        !u32(72,sequence)||session_epoch()!=epoch||!u32(8,sequence)){cancel();return false;}
     pending=sequence;pending_hold=true;pending_consume=false;pending_inventory=false;pending_quest=false;pending_map=false;pending_world_rune=false;
-    hold_before=action;request_epoch=epoch;requested=now;status=put_away?"Put away queued":"Hold queued";return true;
+    hold_before=action;request_epoch=epoch;requested=now;status=put_away?"Rangement demandé":"Prise en main demandée";return true;
   }
   // from_ready: a minimap helper card Eat (temperature/food, 2026-10-18) -- same native
   // request; only the companion page scope the request is allowed from differs.
@@ -530,7 +530,7 @@ struct SelectionBridge {
        !u32(72,sequence) || session_epoch()!=epoch || !u32(8,sequence)) {cancel();return false;}
     pending=sequence;pending_consume=true;pending_ready_consume=from_ready;pending_inventory=false;pending_quest=false;target=address;
     inventory_before=action.equipment;target_pouch_actor=action.item.actor;consume_value=action.item.value;
-    request_epoch=epoch;requested=now;status="Eat queued";return true;
+    request_epoch=epoch;requested=now;status="Consommation demandée";return true;
   }
   // from_card: an armor equip from the temperature card (Ready scope, armor types 4-6, no remove).
   bool request_inventory(uint64_t address,const Snapshot& display,bool remove=false,bool from_ready=false,bool from_card=false) {
@@ -585,7 +585,7 @@ struct SelectionBridge {
     refresh_head=action.fit.valid && action.fit.refresh_head;
     target_head_actor=action.fit.head_actor;previous_head_id=action.equipment.slots[3].id;
     previous_actor_id=old.id;
-    request_epoch=epoch;requested=now;status=remove ? "Removal queued" : "Equip queued";return true;
+    request_epoch=epoch;requested=now;status=remove ? "Retrait demandé" : "Équipement demandé";return true;
   }
   bool request_quest(uint64_t address,const QuestSnapshot& display) {
     const auto now=Clock::now();uint32_t guest_epoch{};
@@ -635,7 +635,7 @@ struct SelectionBridge {
        session_epoch()!=epoch || !quest_scope() || context(host)!=UiContext::World ||
        !u32(72,sequence) || !u32(8,sequence)) {cancel();return false;}
     pending=sequence;pending_inventory=false;pending_quest=true;target=address;target_map=map;target_quest_index=chosen->index;
-    request_epoch=epoch;requested=now;status="Quest selection queued";return true;
+    request_epoch=epoch;requested=now;status="Sélection de quête demandée";return true;
   }
   bool request(int64_t index,QuickKind shown,const GearSnapshot& display,const RuneSnapshot& rune_display) {
     const auto now=Clock::now();
@@ -699,7 +699,7 @@ struct SelectionBridge {
         !u32(64,beat) || !u32(76,uint32_t(value)) || !u64(80,actor) ||
         !u32(88,epoch) || session_epoch()!=epoch ||
         !scope() || !u32(72,sequence) || !u32(8,sequence)) {cancel();return false;}
-    pending=sequence;pending_inventory=false;pending_quest=false;pending_kind=shown;target=identity;cursor_screen=screen;cursor_index=int32_t(index);request_epoch=epoch;requested=now;status="Highlight queued";
+    pending=sequence;pending_inventory=false;pending_quest=false;pending_kind=shown;target=identity;cursor_screen=screen;cursor_index=int32_t(index);request_epoch=epoch;requested=now;status="Mise en surbrillance demandée";
     return true;
   }
 };

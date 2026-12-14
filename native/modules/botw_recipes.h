@@ -144,7 +144,7 @@ struct RecipesView {
   }
   std::string recovery_summary;
   if(r) {
-    recovery_summary="Récupération selon les ingrédients";
+    recovery_summary="Récupération variable";
     if(owned.valid) {
       static constexpr const char* fractions[]={"","¼","½","¾"};
       const int q=std::clamp(owned.quarters,0,120);
