@@ -48404,11 +48404,11 @@
 						0
 					],
 					"text": "",
-					"text_scale": 4,
+					"text_scale": 3,
 					"color": "#FF96D7F5",
 					"bind_text": "botw.map.edit.hint",
 					"align": "center",
-					"wrap_width": 500,
+					"wrap_width": 600,
 					"max_lines": 1,
 					"fit_text": true,
 					"text_min_scale": 4,
@@ -59960,7 +59960,7 @@
 						0,
 						0
 					],
-					"text_scale": 5,
+					"text_scale": 4,
 					"color": "#9EFFFCC6",
 					"align": "center",
 					"id": "i5_trk_filter_0_dim",
