@@ -36622,7 +36622,7 @@
 					"type": "label",
 					"text": "",
 					"rect": [
-						552,
+						600,
 						880,
 						240,
 						0
@@ -36847,7 +36847,7 @@
 						20,
 						0
 					],
-					"text_scale": 5,
+					"text_scale": 4,
 					"color": "#9EFFFCC6",
 					"align": "center",
 					"italic": true,
@@ -36864,7 +36864,7 @@
 						268,
 						0
 					],
-					"text_scale": 5,
+					"text_scale": 4,
 					"color": "#FFFFFCC6",
 					"align": "left",
 					"bind_text": "botw.inventory.hold.counter",
