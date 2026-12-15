@@ -236,7 +236,7 @@ struct SelectionBridge {
           status=hold_before.put_away?"Rangement en cours":"Préparation en cours";return;
         }
         status=result==2?(hold_before.put_away?"Rangement refusé":"Prise en main refusée"):
-          confirmed?(hold_before.put_away?"Objets rangés":"Holding"):
+          confirmed?(hold_before.put_away?"Objets rangés":"Tenu"):
           (hold_before.put_away?"Rangement non confirmé":"Prise en main non confirmée");
         pending=0;pending_hold=false;return;
       }
@@ -254,7 +254,7 @@ struct SelectionBridge {
         const bool confirmed=result==1 && applied && fresh.valid && attached==inventory_before &&
           (consume_value==1 ? chosen==nullptr : chosen && !chosen->equipped && chosen->actor==target_pouch_actor && chosen->value==consume_value-1);
         if(result==1 && valid_scope && !confirmed && now-requested<std::chrono::milliseconds(3000)) {status="Consommation en cours";return;}
-        status=result==2 ? "Consommation refusée" : confirmed ? "Consumed" : "Consommation non confirmée";
+        status=result==2 ? "Consommation refusée" : confirmed ? "Consommé" : "Consommation non confirmée";
         pending=0;pending_consume=false;pending_ready_consume=false;return;
       }
       if (pending_inventory) {

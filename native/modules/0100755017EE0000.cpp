@@ -1649,7 +1649,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
       unsigned held_units{};if(item&&holding)for(const auto& slot:s.held.slots)held_units+=slot.address==item->address;
       h->publish_i64(h->userdata,key(".hold_token"),token);
       h->publish_i64(h->userdata,key(".held"),held_units);
-      h->publish_text(h->userdata,key(".held_text"),held_units?("Held x"+std::to_string(held_units)).c_str():"");
+      h->publish_text(h->userdata,key(".held_text"),held_units?("Tenu x"+std::to_string(held_units)).c_str():"");
       h->publish_text(h->userdata,key.c_str(),botw::inventory_art(item,art_milliseconds).c_str());
       // Iteration 13 item K: key-item art at native size; other cells stay unscaled (no key).
       if(const int art_scale=botw::key_item_art_scale(item))h->publish_i64(h->userdata,key(".art_scale"),art_scale);

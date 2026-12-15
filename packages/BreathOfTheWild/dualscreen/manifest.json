@@ -36627,7 +36627,7 @@
 						240,
 						0
 					],
-					"text_scale": 5,
+					"text_scale": 4,
 					"color": "#FFFFFCC6",
 					"align": "left",
 					"bind_text": "botw.inventory.hold.title",

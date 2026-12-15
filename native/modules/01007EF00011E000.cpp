@@ -1511,7 +1511,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
       // letting each individual step's own transient status (Putting away/Preparing to hold/
       // Items returned/Holding) show through and flicker.
       const std::string counter=!s.hold_unpick.empty()?std::string("Retrait de l’objet"):hold_pending?std::string(s.bridge.status):
-        std::to_string(5-units)+" emplacement(s) libre(s)";
+        std::to_string(5-units)+" libre(s)";
       h->publish_text(h->userdata,"botw.inventory.hold.counter",counter.c_str());
       // Item 7's thin hint ("Long press to hold item", between the Recipes/Eat buttons) replaces
       // the idle counter string's old job; shown only for the Materials category while nothing is
@@ -1649,7 +1649,7 @@ void sample(void *p, const EdenDsmodHostApi *h) {
       unsigned held_units{};if(item&&holding)for(const auto& slot:s.held.slots)held_units+=slot.address==item->address;
       h->publish_i64(h->userdata,key(".hold_token"),token);
       h->publish_i64(h->userdata,key(".held"),held_units);
-      h->publish_text(h->userdata,key(".held_text"),held_units?("Held x"+std::to_string(held_units)).c_str():"");
+      h->publish_text(h->userdata,key(".held_text"),held_units?("Tenu x"+std::to_string(held_units)).c_str():"");
       h->publish_text(h->userdata,key.c_str(),botw::inventory_art(item,art_milliseconds).c_str());
       // Iteration 13 item K: key-item art at native size; other cells stay unscaled (no key).
       if(const int art_scale=botw::key_item_art_scale(item))h->publish_i64(h->userdata,key(".art_scale"),art_scale);
