@@ -5074,7 +5074,7 @@
 					"id": "i5i_dur_stub_ready_weapon",
 					"rect": [
 						1062,
-						1051,
+						1049,
 						8,
 						8
 					],
@@ -5094,7 +5094,7 @@
 						0,
 						0
 					],
-					"text": "Va se briser !",
+					"text": "Va casser !",
 					"text_scale": 4,
 					"color": "#FFFF4530",
 					"align": "center",
