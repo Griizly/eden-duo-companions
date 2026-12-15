@@ -9,6 +9,9 @@ on:
         default: "EUfr"
         required: true
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -31,12 +34,17 @@ jobs:
           ANDROID_NDK: ${{ steps.ndk.outputs.ndk-path }}
           BOTW_MSG_LANG: ${{ inputs.lang }}
         run: tools/botw/build_modules.sh build-botw
+      - name: Set package version
+        id: version
+        run: echo "value=1.1.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
       - name: Package
+        env:
+          BOTW_VERSION: ${{ steps.version.outputs.value }}
         run: |
           B1=8E9978D50BDD20B4C8395A106C27FFDE00000000000000000000000000000000
           B2=CD57B23FA4BBAD65803D9788C01821EE00000000000000000000000000000000
           python3 tools/build_dualscreen_package.py --package packages/BreathOfTheWild --output dist \
-            --version 1.1.0 --min-runtime 22 \
+            --version "$BOTW_VERSION" --min-runtime 22 \
             --module linux-x86_64=build-botw/linux-x86_64/01007EF00011E000.so \
             --module android-arm64-v8a=build-botw/android-arm64-v8a/01007EF00011E000.so \
             --build-id $B1 --build-id $B2
@@ -47,3 +55,13 @@ jobs:
           path: |
             dist/01007EF00011E000.dsmod.zip
             build-botw/android-arm64-v8a/01007EF00011E000.so
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOTW_LANG: ${{ inputs.lang }}
+          BOTW_VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          gh release create "botw-localized-${GITHUB_RUN_NUMBER}" \
+            dist/01007EF00011E000.dsmod.zip \
+            --title "BOTW ${BOTW_LANG} v${BOTW_VERSION}" \
+            --notes "Localized BOTW companion build for ${BOTW_LANG}."
